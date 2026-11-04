@@ -45,3 +45,11 @@ catalog:
 overrides:
   http-cache-semantics@<4.3.0: '>=4.3.0'
   sharp@<0.35.5: '>=0.35.5'
+  # Vá 4 advisory undici (GHSA-xjj6-f33q-929c, 4w7w-5xrc-9h26, 2m5v-pch6-74hx, qrxm-fqhp-jwvm); tách nhánh 8.x (astro>unifont)
+  # và 7.x (wrangler>miniflare) để không nhảy major. Gỡ khi astro/wrangler tự dùng bản đã vá (ADR 0016).
+  undici@>=8.0.0 <8.12.2: ^8.12.2
+  undici@>=7.0.0 <7.30.1: ^7.30.1
+  # Vá GHSA-mrhx-c7xc-m3w5 (zod, dependency gián tiếp của astro); gỡ khi astro tự dùng >=4.6.6 (ADR 0016).
+  zod@<4.6.6: ^4.6.6
+  # Vá GHSA-587h-7wmj-h5pm (vite, qua vitest và astro); gỡ khi vitest/astro tự dùng >=8.3.3 (ADR 0016).
+  vite@>=8.3.0 <8.3.3: ^8.3.3
