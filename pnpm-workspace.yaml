@@ -53,3 +53,7 @@ overrides:
   zod@<4.6.6: ^4.6.6
   # Vá GHSA-587h-7wmj-h5pm (vite, qua vitest và astro); gỡ khi vitest/astro tự dùng >=8.3.3 (ADR 0016).
   vite@>=8.3.0 <8.3.3: ^8.3.3
+  # Vá GHSA-ghv9-86vm-4v8m (cross-spawn, qua eslint/typescript-eslint); giữ nhánh 7.x để không nhảy major 8. Gỡ khi eslint tự dùng >=7.1.0 (ADR 0017).
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  # Vá GHSA-37g9-w4hg-h9qr (ws, qua wrangler>miniflare, miniflare ghim 8.21.0). Gỡ khi wrangler/miniflare tự dùng >=8.23.0 (ADR 0017).
+  ws@>=8.0.0 <8.23.0: ^8.23.0
