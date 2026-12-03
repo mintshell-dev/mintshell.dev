@@ -25,6 +25,7 @@ Còn mở từ review M4b: I2 (bộ kiểm flag của `test:dist`), I3.**
 | M6b-B | Link repo cho người đọc chuyển sang GitHub công khai      | Xong       | —                                                                            |
 | M6b-C | Thông báo ra mắt                                          | Xong       | —                                                                            |
 | Vá    | Override undici, zod, vite cho `pnpm audit` (04/11)       | Xong       | [0016](adr/0016-override-undici-zod-vite.md)                                 |
+| Vá    | Override cross-spawn, ws cho `pnpm audit` (03/12)         | Xong       | [0017](adr/0017-override-cross-spawn-ws.md)                                  |
 | M4b   | Notion song ngữ: hai dòng một Slug, cột Version (09/10)   | Xong       | [0013](adr/0013-notion-manual-pull.md) (bổ sung)                             |
 | M6    | Email Brevo, chính sách quyền riêng tư, analytics, ra mắt | Chưa làm   | —                                                                            |
 
