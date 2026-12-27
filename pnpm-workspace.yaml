@@ -51,9 +51,11 @@ overrides:
   undici@>=7.0.0 <7.30.1: ^7.30.1
   # Vá GHSA-mrhx-c7xc-m3w5 (zod, dependency gián tiếp của astro); gỡ khi astro tự dùng >=4.6.6 (ADR 0016).
   zod@<4.6.6: ^4.6.6
-  # Vá GHSA-587h-7wmj-h5pm (vite, qua vitest và astro); gỡ khi vitest/astro tự dùng >=8.3.3 (ADR 0016).
-  vite@>=8.3.0 <8.3.3: ^8.3.3
+  # Vá GHSA-587h-7wmj-h5pm, GHSA-p4f5-76q4-ffq7 (vite, qua vitest và astro); giữ nhánh 8.3 (~) để không kéo vite 8.4/rolldown mới; gỡ khi vitest/astro tự dùng >=8.3.7 (ADR 0016, 0018).
+  vite@>=8.3.0 <8.3.7: ~8.3.7
   # Vá GHSA-ghv9-86vm-4v8m (cross-spawn, qua eslint/typescript-eslint); giữ nhánh 7.x để không nhảy major 8. Gỡ khi eslint tự dùng >=7.1.0 (ADR 0017).
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
   # Vá GHSA-37g9-w4hg-h9qr (ws, qua wrangler>miniflare, miniflare ghim 8.21.0). Gỡ khi wrangler/miniflare tự dùng >=8.23.0 (ADR 0017).
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  # Vá GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (domutils, qua astro>svgo>css-select; css-select 6.0.0 khai ^3.2.2 nên đây là đổi major 3 → 4). Gỡ khi css-select/svgo tự dùng >=4.1.0 (ADR 0018).
+  domutils@>=1.3.0 <=4.0.2: ^4.1.0
