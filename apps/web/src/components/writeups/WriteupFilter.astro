@@ -1,0 +1,256 @@
+---
+import { DOMAINS, useTranslations, VULN_GROUPS, type Locale } from '@mintshell/shared';
+
+import { classify, difficultyLabel, platformLabel, type WriteupEntry } from '../../lib/writeups';
+import { difficulties, platforms } from '../../schemas/writeup';
+import { type Axis } from '../../scripts/writeup-filter';
+
+interface Props {
+  locale: Locale;
+  entries: WriteupEntry[];
+}
+
+const { locale, entries } = Astro.props;
+const t = useTranslations(locale);
+
+/** Số bài theo từng giá trị của một trục (chưa lọc gì); giá trị có 0 bài không thành lựa chọn. */
+function tally(values: (entry: WriteupEntry) => readonly string[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const entry of entries) {
+    for (const v of new Set(values(entry))) map.set(v, (map.get(v) ?? 0) + 1);
+  }
+  return map;
+}
+
+const classified = new Map(entries.map((e) => [e.id, classify(e)]));
+const groupCounts = tally((e) => classified.get(e.id)?.groups ?? []);
+const domainCounts = tally((e) => classified.get(e.id)?.domains ?? []);
+const difficultyCounts = tally((e) => [e.data.difficulty]);
+const platformCounts = tally((e) => [e.data.platform]);
+
+interface Option {
+  value: string;
+  label: string;
+  count: number;
+}
+
+const options = (
+  ids: readonly string[],
+  counts: Map<string, number>,
+  label: (id: string) => string,
+) =>
+  ids
+    .filter((id) => (counts.get(id) ?? 0) > 0)
+    .map((id): Option => ({ value: id, label: label(id), count: counts.get(id) ?? 0 }));
+
+const axes: { axis: Axis; legend: string; options: Option[] }[] = [
+  {
+    axis: 'group',
+    legend: t('filter.group'),
+    options: options(
+      VULN_GROUPS.map((g) => g.id),
+      groupCounts,
+      (id) => VULN_GROUPS.find((g) => g.id === id)?.label[locale] ?? id,
+    ),
+  },
+  {
+    axis: 'domain',
+    legend: t('filter.domain'),
+    options: options(
+      DOMAINS.map((d) => d.id),
+      domainCounts,
+      (id) => DOMAINS.find((d) => d.id === id)?.label[locale] ?? id,
+    ),
+  },
+  {
+    axis: 'difficulty',
+    legend: t('writeups.difficulty'),
+    options: options(difficulties, difficultyCounts, (id) =>
+      difficultyLabel(id as (typeof difficulties)[number], t),
+    ),
+  },
+  {
+    axis: 'platform',
+    legend: t('writeups.platform'),
+    options: options(platforms, platformCounts, (id) =>
+      platformLabel(id as (typeof platforms)[number], t),
+    ),
+  },
+];
+
+// Trục nền tảng chỉ có ý nghĩa khi có ≥2 nền tảng, mỗi nền tảng ≥1 bài (ADR 0019).
+const visibleAxes = axes.filter((a) =>
+  a.axis === 'platform' ? a.options.length >= 2 : a.options.length > 0,
+);
+---
+
+{entries.length > 0 && (
+  <section class="filter" data-writeup-filter hidden aria-label={t('filter.title')}>
+    <details>
+      <summary>
+        {t('filter.title')} <span data-filter-active></span>
+      </summary>
+      <div class="axes">
+        {visibleAxes.map(({ axis, legend, options: opts }) => (
+          <fieldset data-axis={axis}>
+            <legend>{legend}</legend>
+            <div class="options">
+              {opts.map((o) => (
+                <label>
+                  <input type="checkbox" name={axis} value={o.value} />
+                  <span class="label">{o.label}</span>
+                  <span class="count" data-count>
+                    {o.count}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      <button type="button" class="clear" data-filter-clear hidden>
+        {t('filter.clear')}
+      </button>
+    </details>
+    <p class="status" aria-live="polite" data-filter-status data-template={t('filter.status')}></p>
+    <div class="empty" data-filter-empty hidden>
+      <p>{t('filter.empty')}</p>
+      <button type="button" class="clear" data-filter-clear hidden>
+        {t('filter.clear')}
+      </button>
+    </div>
+  </section>
+)}
+
+<script>
+  import { initWriteupFilter } from '../../scripts/writeup-filter';
+
+  initWriteupFilter();
+</script>
+
+<style>
+  .filter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-bottom: var(--space-8);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-sm);
+  }
+
+  /* `display` riêng ở trên sẽ đè `hidden` của trình duyệt: ẩn tường minh (không JS → không hiện). */
+  .filter[hidden],
+  .empty[hidden],
+  .clear[hidden] {
+    display: none;
+  }
+
+  details {
+    border: var(--border-width-thin) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  summary {
+    cursor: pointer;
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .axes {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 48rem) {
+    .axes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+    color: var(--color-muted);
+  }
+
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  label {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: var(--size-control);
+    padding-inline: var(--space-3);
+    border: var(--border-width-thin) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    cursor: pointer;
+    transition:
+      border-color var(--motion-duration-fast),
+      background-color var(--motion-duration-fast);
+  }
+
+  label:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  label:has(input:checked) {
+    border-color: var(--color-accent);
+    background-color: var(--color-surface);
+  }
+
+  label[data-zero] {
+    color: var(--color-muted);
+  }
+
+  input {
+    accent-color: var(--color-accent);
+    margin: 0;
+  }
+
+  .count {
+    color: var(--color-muted);
+  }
+
+  .clear {
+    align-self: flex-start;
+    margin-top: var(--space-4);
+    min-height: var(--size-control);
+    padding-inline: var(--space-4);
+    border: var(--border-width-thin) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .status {
+    margin: 0;
+    color: var(--color-muted);
+  }
+
+  .empty p {
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    label {
+      transition: none;
+    }
+  }
+</style>
