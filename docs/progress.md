@@ -2,9 +2,9 @@
 
 Quỹ thời gian: 5–10 giờ/tuần, mỗi mốc khoảng 1 tuần. Định nghĩa hoàn thành: [workflow.md](workflow.md).
 
-**Tiếp theo: điền cột Version (`EN`/`VI`) cho mọi dòng Ready trong Notion và đổi Status của Cupid's Matchmaker sang
-Published; sau deploy, xác nhận trang `cupids-matchmaker` (vi + en) với callout tldr/insight/critical/fix hiển thị đúng.
-Còn mở từ review M4b: I2 (bộ kiểm flag của `test:dist`), I3.**
+**Tiếp theo: duyệt M7a (bộ lọc danh sách write-up), thử tay trên trình duyệt; sửa lỗi `pnpm typecheck` có sẵn từ `3aa219a`
+(`@emnapi` beta). Còn mở: điền Version (`EN`/`VI`) trong Notion, đổi Status Cupid's Matchmaker sang Published; review
+M4b I2, I3.**
 
 | Mốc   | Mục tiêu                                                  | Trạng thái | ADR                                                                          |
 | ----- | --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
@@ -28,6 +28,7 @@ Còn mở từ review M4b: I2 (bộ kiểm flag của `test:dist`), I3.**
 | Vá    | Override cross-spawn, ws cho `pnpm audit` (03/12)         | Xong       | [0017](adr/0017-override-cross-spawn-ws.md)                                  |
 | Vá    | Override vite, domutils, pnpm cho `pnpm audit` (27/12)    | Xong       | [0018](adr/0018-override-vite-domutils-pnpm.md)                              |
 | M4b   | Notion song ngữ: hai dòng một Slug, cột Version (09/10)   | Xong       | [0013](adr/0013-notion-manual-pull.md) (bổ sung)                             |
+| M7a   | Bộ lọc danh sách write-up: nhóm lỗ hổng, mảng, độ khó     | Chờ duyệt  | [0019](adr/0019-writeup-taxonomy-filters.md)                                 |
 | M6    | Email Brevo, chính sách quyền riêng tư, analytics, ra mắt | Chưa làm   | —                                                                            |
 
 ## Mốc đã xong (tóm tắt)
@@ -274,6 +275,57 @@ Mỗi write-up là hai dòng Notion dùng chung `Slug`, phân biệt bằng cộ
     màu code tách qua nhiều thẻ HTML; cân nhắc kiểm thêm trên văn bản đã bỏ thẻ
   - **I3** `THM{redacted\}secret}` qua được cả bản quét của pull lẫn `test:dist` (`\}` bị đọc là dấu đóng); chỉ xảy ra
     khi tác giả tự gõ như vậy
+
+## M7a — Bộ lọc trang danh sách write-up (vi + /en)
+
+Phân loại bằng bảng ánh xạ trong repo (12 nhóm lỗ hổng, 7 mảng mục tiêu), lọc phía client trên data-*, trạng thái trên
+URL ([ADR 0019](adr/0019-writeup-taxonomy-filters.md)). 0 dependency mới.
+
+- [x] Commit 1, chuẩn hóa frontmatter (không đụng thân bài, vi = en): 11 bài flow Title Case (binex, corp-website, dogcat,
+      hidden-deep-into-my-heart, nax, nerdherd, phantom-fob, pwn101, signed-messages, tryheartme, ultratech) chuyển sang
+      danh sách khối chữ thường; tag kebab-case; gộp `privilege-escalation`→`privesc`, `docker-escape`→`container-escape`,
+      `robots.txt`→`robots-txt`; thêm tag `pwn` cho pwn101; valenfind `path traversal / LFI` → chữ thường. Lỗi gõ
+      `account-takeove` đã được sửa từ trước (valenfind vi/en đều đúng), không còn chỗ nào. Còn 105 tag, 96 vulnClass
+- [x] `writeup-frontmatter.test.ts` (trong `pnpm test`, cả draft và fixture): danh sách khối, tag `^[a-z0-9]+(-[a-z0-9]+)*$`,
+      vulnClass chữ thường. Đột biến: chạy trên nội dung trước commit 1 → đỏ đúng 24 file
+- [x] Commit 2, `packages/shared/src/taxonomy.ts`: `VULN_GROUPS`, `DOMAINS` (nhãn vi/en), `VULN_CLASS_GROUP` (96/96 giá trị),
+      `TAG_DOMAIN` (105/105 tag, 48 `null`), `classifyWriteup`; đích `privesc` theo mảng (linux → linux-privesc, windows →
+      windows-ad), không có OS thì báo, không đoán. Map (không object), khóa trùng làm module ném lỗi
+- [x] `writeup-taxonomy.test.ts` (trong `pnpm test`, cả draft, trừ fixture): in `slug/locale: giá trị` cho vulnClass/tag
+      chưa ánh xạ, privesc không có OS, bài thiếu nhóm/mảng. Đột biến: thêm vulnClass lạ vào `airplane/vi.mdx` → test in
+      đúng giá trị và build lỗi kèm thông báo (đã khôi phục)
+- [x] Commit 3, giao diện: `WriteupFilter.astro` + `src/scripts/writeup-filter.ts` (bundle ra `/_astro/WriteupFilter…js`);
+      trục nhóm, mảng, độ khó, nền tảng (hiện vì có TryHackMe + Hack The Box); OR trong trục, AND giữa trục; số facet; trạng
+      thái rỗng, nút xóa; URL `?group=…&domain=…` qua `replaceState`, chỉ nhận id trong allowlist; khối bộ lọc `hidden` khi
+      không JS; fieldset/legend, checkbox trong label, `aria-live`, `<details>` thu gọn ở màn hẹp, reduced-motion
+- [x] `test:dist` `writeup-filter.check.ts`: data-* mọi bài khớp phân loại tính độc lập từ frontmatter, `hidden` tĩnh,
+      fieldset/legend/label/aria-live, quy tắc trục nền tảng, script ngoài có trong dist, trang chủ không có bộ lọc. Đột biến
+      7 kiểu trên `dist/writeups.html` (bỏ `hidden`, bỏ/sai data-groups, id có `?`, script inline, bỏ legend, bỏ fieldset
+      nền tảng) đều đỏ đúng test
+- [x] Kích thước (98 bài): `writeups.html` 91 304 → 113 805 B thô, 6 656 → 8 579 B gzip; `en/writeups.html` 91 060 →
+      113 474 B thô, 6 480 → 8 300 B gzip. Để quyết định phân trang ở mốc thumbnail
+- [x] DoD: `lint`, `test` (840), `build` (212 trang), `test:dist` (3724, chạy lại sau review), `format:check` qua. **`pnpm typecheck`
+      đỏ vì lỗi có sẵn trên `main`**, không do mốc này (xem dưới); `astro check` chạy bằng bản `@astrojs/check` dùng
+      `@emnapi` 1.11.3 trong store: 108 file, 0 lỗi
+- [x] Review bảo mật (security-reviewer): không có Critical/High/Medium. URL query → DOM an toàn (chỉ so khớp allowlist,
+      DOM chỉ đổi `hidden`/`checked`/`textContent`/`open`/`data-zero`), không prototype pollution (Map, trục cố định),
+      data-* chỉ chứa id cố định/enum, không draft/fixture lọt, CSP không đổi. Đã sửa: **L1** `writeUrl` dựng bằng
+      `new URL(location.href)` thay vì ghép `location.pathname` (pathname `//x` không thành URL khác origin); **L2** kiểm
+      sink trong bundle mở rộng (`outerHTML`, `document.write`, `srcdoc`, `Function(`, `setAttribute(`, gán
+      `location`/`.src`/`.href`), đột biến thêm `outerHTML` vào bundle → đỏ. **I1** (review đọc lúc `dist` dở dang do
+      build đột biến cố ý lỗi) → đã `rm -rf dist` và build lại sạch, `test:dist` qua. Chưa làm: **L3** test DOM cho
+      `initWriteupFilter` (cần jsdom/happy-dom: dependency mới, chưa hỏi); **L4** regex tag trong schema (đã có hai lớp:
+      `classify` làm build lỗi với giá trị chưa ánh xạ, `pnpm test` ép định dạng; giữ schema như cũ để không đổi hành vi
+      kiểm frontmatter của `notion:pull`). Info: I2 ReDoS không đáng kể (regex chỉ chạy trong test, trên file của repo);
+      I3 test dist dùng cùng `classifyWriteup` (bắt lỗi nối dây, bảng được duyệt qua diff); I4 email giả của máy lab có
+      sẵn trong nội dung, không phải danh tính
+- [ ] Việc của tác giả: thử tay trên trình duyệt (container không có trình duyệt): chọn lọc, URL đổi, tải lại giữ trạng
+      thái, Tab/Space, số `aria-live`, trạng thái rỗng, xóa bộ lọc, tắt JS, khung hẹp, Console không vi phạm CSP
+- [ ] **Lỗi có sẵn (từ `3aa219a`)**: lockfile cho `@astrojs/check` dùng `@emnapi/runtime@2.0.0-beta.2`, trộn với
+      `@emnapi/core@1.11.3` qua `@napi-rs/wasm-runtime`; `import('@astrojs/check')` lỗi `this.bridge.setLastError is not a
+function`, nên `astro check` tưởng chưa cài gói và dừng. Cần quyết về override/phiên bản (chưa sửa: đổi dependency)
+- Chưa làm (đã chốt): phân trang, thumbnail, cheatsheet, filter của Pagefind, trường `category` trong schema/Notion, tự chuẩn
+  hóa tag trong `notion:pull`, trang theo tag
 
 ## Việc còn mở từ các mốc đã xong
 

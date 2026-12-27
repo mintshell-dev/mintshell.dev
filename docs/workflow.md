@@ -39,6 +39,8 @@ security, không deploy; chỉ `main` (protected) deploy bằng `wrangler deploy
 - Chỉ dùng design token (CSS variables từ `packages/tokens`); không ghi cứng màu, font, spacing.
 - Mọi chuỗi giao diện phải có đủ `vi` và `en`.
 - Slug đã xuất bản là vĩnh viễn; dùng chung cho cả hai ngôn ngữ.
+- `tags`/`vulnClasses` là danh sách khối; tag kebab-case chữ thường, vulnClass chữ thường. Mỗi giá trị phải có dòng
+  ánh xạ trong `packages/shared/src/taxonomy.ts` (bộ lọc danh sách, [ADR 0019](adr/0019-writeup-taxonomy-filters.md)).
 - Commit theo Conventional Commits, ký SSH, email `hi@mintshell.dev`.
 - `main` được bảo vệ; mọi thay đổi qua Merge Request.
 
@@ -135,4 +137,12 @@ thừa (vd. mọi `user@host` trong code, mọi IPv4): tự loại những cái 
       `draft: false`.
 - [ ] Hai bản vi/en phải khớp `date`, `updated`, `platform`, `room`, `roomUrl`, `difficulty`, `retired`, `fixture`,
       `tags`, `vulnClasses` (`pnpm test` báo lệch: `apps/web/test-dist/writeup-pairs.test.ts`).
+- [ ] `tags`/`vulnClasses` dạng danh sách khối, tag kebab-case chữ thường (`log-poisoning`, không `Log Poisoning`),
+      vulnClass chữ thường; Notion hay ra dạng `[Title Case, …]`, phải sửa tay (`pnpm test` báo:
+      `apps/web/test-dist/writeup-frontmatter.test.ts`).
+- [ ] **Gặp vulnClass/tag mới → thêm dòng ánh xạ** vào `packages/shared/src/taxonomy.ts` (`pnpm test` in đúng
+      `slug/locale: giá trị` còn thiếu: `apps/web/test-dist/writeup-taxonomy.test.ts`). vulnClass → đúng một nhóm trong
+      `GROUP_ROWS` (kỹ thuật leo thang dùng cho cả Linux lẫn Windows → `privesc`, nhóm chọn theo mảng của bài); tag →
+      một mảng trong `DOMAIN_ROWS`, hoặc `none` nếu tag không quyết định mảng. Bài phải có ≥1 nhóm và ≥1 mảng. Dùng lại
+      giá trị đã có nếu cùng nghĩa, đừng thêm biến thể; không sửa nội dung bài để né test.
 - [ ] Chạy đủ định nghĩa hoàn thành (`test:dist` chặn flag chưa che lần nữa), rồi mở MR.

@@ -2,6 +2,7 @@
 import { useTranslations, type Locale } from '@mintshell/shared';
 
 import {
+  classify,
   difficultyLabel,
   isoDate,
   platformLabel,
@@ -12,9 +13,11 @@ import {
 interface Props {
   locale: Locale;
   entries: WriteupEntry[];
+  /** Trang danh sách có bộ lọc: thẻ bài mang data-* nhóm/mảng/độ khó/nền tảng (ADR 0019). */
+  filterable?: boolean;
 }
 
-const { locale, entries } = Astro.props;
+const { locale, entries, filterable = false } = Astro.props;
 const t = useTranslations(locale);
 const base = locale === 'vi' ? '/writeups' : '/en/writeups';
 ---
@@ -22,26 +25,35 @@ const base = locale === 'vi' ? '/writeups' : '/en/writeups';
 {entries.length === 0 ? (
   <p class="empty">{t('writeups.empty')}</p>
 ) : (
-  <ul class="writeups">
-    {entries.map((entry) => (
-      <li>
-        <a class="row" href={`${base}/${slugOf(entry.id)}`}>
-          <span class="title">{entry.data.title}</span>
-          <span class="meta">
-            <span class="platform">{platformLabel(entry.data.platform, t)}</span>
-            <span class="difficulty" data-difficulty={entry.data.difficulty}>
-              {difficultyLabel(entry.data.difficulty, t)}
+  <ul class="writeups" data-writeup-list={filterable ? '' : undefined}>
+    {entries.map((entry) => {
+      const facets = filterable ? classify(entry) : undefined;
+      return (
+        <li
+          data-slug={facets && slugOf(entry.id)}
+          data-groups={facets?.groups.join(' ')}
+          data-domains={facets?.domains.join(' ')}
+          data-difficulty={facets && entry.data.difficulty}
+          data-platform={facets && entry.data.platform}
+        >
+          <a class="row" href={`${base}/${slugOf(entry.id)}`}>
+            <span class="title">{entry.data.title}</span>
+            <span class="meta">
+              <span class="platform">{platformLabel(entry.data.platform, t)}</span>
+              <span class="difficulty" data-difficulty={entry.data.difficulty}>
+                {difficultyLabel(entry.data.difficulty, t)}
+              </span>
+              <time datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time>
             </span>
-            <time datetime={isoDate(entry.data.date)}>{isoDate(entry.data.date)}</time>
-          </span>
-          <span class="tags">
-            {entry.data.tags.map((tag) => (
-              <span class="tag">#{tag}</span>
-            ))}
-          </span>
-        </a>
-      </li>
-    ))}
+            <span class="tags">
+              {entry.data.tags.map((tag) => (
+                <span class="tag">#{tag}</span>
+              ))}
+            </span>
+          </a>
+        </li>
+      );
+    })}
   </ul>
 )}
 
@@ -57,7 +69,12 @@ const base = locale === 'vi' ? '/writeups' : '/en/writeups';
     list-style: none;
   }
 
-  li + li {
+  /* Bộ lọc ẩn thẻ bằng thuộc tính hidden (ADR 0019). */
+  li[hidden] {
+    display: none;
+  }
+
+  li:not([hidden]) ~ li:not([hidden]) {
     border-top: var(--border-width-thin) solid var(--color-border);
   }
 

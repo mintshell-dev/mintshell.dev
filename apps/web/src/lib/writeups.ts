@@ -1,4 +1,11 @@
-import { type Locale, locales, type UiKey } from '@mintshell/shared';
+import {
+  classifyWriteup,
+  type DomainId,
+  type Locale,
+  locales,
+  type UiKey,
+  type VulnGroupId,
+} from '@mintshell/shared';
 import { type CollectionEntry, getCollection } from 'astro:content';
 
 import type { Difficulty, Platform } from '../schemas/writeup';
@@ -126,6 +133,27 @@ export async function prevNext(
   const i = list.findIndex((e) => slugOf(e.id) === slug);
   if (i === -1) return { prev: undefined, next: undefined };
   return { prev: list[i - 1], next: list[i + 1] };
+}
+
+/**
+ * Nhóm lỗ hổng và mảng mục tiêu của một bài cho bộ lọc danh sách (ADR 0019). Giá trị chưa có trong bảng
+ * ánh xạ, privesc không có OS hoặc bài không có nhóm/mảng làm build lỗi ngay (không lặng lẽ thiếu data-*).
+ */
+export function classify(entry: WriteupEntry): { groups: VulnGroupId[]; domains: DomainId[] } {
+  const c = classifyWriteup(entry.data);
+  const problems = [
+    ...c.unmappedVulnClasses.map((v) => `vulnClass chưa ánh xạ "${v}"`),
+    ...c.unmappedTags.map((v) => `tag chưa ánh xạ "${v}"`),
+    ...c.privescWithoutOs.map((v) => `"${v}" (privesc) nhưng bài không thuộc mảng linux/windows`),
+    ...(c.groups.length ? [] : ['không có nhóm lỗ hổng']),
+    ...(c.domains.length ? [] : ['không có mảng mục tiêu']),
+  ];
+  if (problems.length) {
+    throw new Error(
+      `Phân loại write-up ${entry.id}: ${problems.join('; ')} (thêm dòng vào packages/shared/src/taxonomy.ts)`,
+    );
+  }
+  return { groups: c.groups, domains: c.domains };
 }
 
 /** Ảnh mặc định của site, dùng cho trang không có cover riêng (ADR 0012). */

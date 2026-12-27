@@ -1,6 +1,7 @@
 ---
 import { useTranslations } from '@mintshell/shared';
 
+import WriteupFilter from '../components/writeups/WriteupFilter.astro';
 import WriteupList from '../components/writeups/WriteupList.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { listWriteups } from '../lib/writeups';
@@ -11,7 +12,8 @@ const entries = await listWriteups('vi');
 
 <BaseLayout title={t('nav.writeups')}>
   <h1>{t('nav.writeups')}</h1>
-  <WriteupList locale="vi" entries={entries} />
+  <WriteupFilter locale="vi" entries={entries} />
+  <WriteupList locale="vi" entries={entries} filterable />
 </BaseLayout>
 
 <style>

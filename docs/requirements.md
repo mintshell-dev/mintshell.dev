@@ -44,6 +44,7 @@ Website cá nhân `mintshell.dev` chia sẻ kiến thức pentest ứng dụng w
 | Dependency override  | pnpm override http-cache-semantics ^4.3.0, chờ bản vá đủ 1 ngày tuổi         | [0011](adr/0011-override-http-cache-semantics.md) |
 | Nội dung MDX & OG    | Callout/AttackChain qua `components`; ảnh OG bằng sharp + WOFF→TTF, cache    | [0012](adr/0012-mdx-components-og-image.md)       |
 | Đồng bộ Notion       | Kéo thủ công về `_import/` (gitignore), `fetch` 0 dep, chỉ báo không sửa     | [0013](adr/0013-notion-manual-pull.md)            |
+| Phân loại & bộ lọc   | 12 nhóm + 7 mảng, bảng ánh xạ trong repo; lọc client trên data-*, URL query  | [0019](adr/0019-writeup-taxonomy-filters.md)      |
 | Nhánh                | `main` được bảo vệ, mọi thay đổi qua Merge Request                           | —                                                 |
 | Analytics            | Cloudflare Web Analytics                                                     | —                                                 |
 | Newsletter           | Brevo, double opt-in                                                         | —                                                 |

@@ -85,7 +85,7 @@ Quy tắc slug:
 ├── packages/
 │   ├── tokens/       # design token (W3C) → CSS variables qua Style Dictionary
 │   ├── ui/           # component dùng chung, chỉ dùng token
-│   └── shared/       # kiểu, schema frontmatter, tiện ích, i18n (ngôn ngữ, path, từ điển)
+│   └── shared/       # kiểu, schema frontmatter, tiện ích, i18n (ngôn ngữ, path, từ điển), phân loại write-up
 ├── content/          # nội dung MDX, dữ liệu trang (portfolio/*.yaml) (CC BY 4.0)
 ├── scripts/          # script tiện ích (vd. đồng bộ Notion)
 └── docs/             # tài liệu, ADR, tiến độ
