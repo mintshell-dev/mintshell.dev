@@ -97,7 +97,7 @@ export const isWriteupDir = (name: string): boolean =>
   !name.startsWith('_') && !name.startsWith('.');
 
 /** Tên thư mục write-up thật trong `dir`, sắp xếp. */
-function writeupDirs(dir: URL): string[] {
+export function writeupDirs(dir: URL = CONTENT): string[] {
   return readdirSync(dir, { withFileTypes: true })
     .filter((d) => d.isDirectory() && isWriteupDir(d.name))
     .map((d) => d.name)
@@ -105,11 +105,11 @@ function writeupDirs(dir: URL): string[] {
 }
 
 /** Bài `name` có bản `locale` (bài chỉ có một ngôn ngữ là hợp lệ, ADR 0015). */
-const hasLocale = (name: string, locale: 'vi' | 'en', dir: URL): boolean =>
+export const hasLocale = (name: string, locale: 'vi' | 'en', dir: URL = CONTENT): boolean =>
   existsSync(new URL(`${name}/${locale}.mdx`, dir));
 
 /** Frontmatter thô (giữa hai dòng `---`) của `<name>/<locale>.mdx`. */
-function frontOf(name: string, locale: 'vi' | 'en', dir: URL): string {
+export function frontOf(name: string, locale: 'vi' | 'en', dir: URL = CONTENT): string {
   const source = readFileSync(new URL(`${name}/${locale}.mdx`, dir), 'utf8');
   return /^---\n([\s\S]*?)\n---/.exec(source)?.[1] ?? '';
 }
@@ -216,6 +216,44 @@ export function pairMismatches(slug: string, dir: URL = CONTENT): string[] {
       JSON.stringify(frontmatterList(slug, 'en', key, dir)),
   );
   return [...scalar, ...lists];
+}
+
+/** Mọi bản ngôn ngữ có thật trong `dir`: `{ slug, locale }`, sắp theo slug rồi vi trước en. */
+export function writeupSources(dir: URL = CONTENT): { slug: string; locale: 'vi' | 'en' }[] {
+  return writeupDirs(dir).flatMap((slug) =>
+    (['vi', 'en'] as const)
+      .filter((l) => hasLocale(slug, l, dir))
+      .map((locale) => ({ slug, locale })),
+  );
+}
+
+/** Tag hợp lệ: kebab-case chữ thường ASCII (cùng dạng với slug). */
+export const TAG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Lỗi định dạng `tags`/`vulnClasses` của một bản (rỗng = đạt): phải là danh sách khối (`- a`, không `key: [a, b]`),
+ * tag kebab-case chữ thường, vulnClass chữ thường đã trim. Giữ cho bảng phân loại (ADR 0019) so khớp được.
+ */
+export function frontmatterFormatProblems(
+  slug: string,
+  locale: 'vi' | 'en',
+  dir: URL = CONTENT,
+): string[] {
+  const front = frontOf(slug, locale, dir);
+  const problems: string[] = [];
+  for (const key of PAIR_LIST_KEYS) {
+    if (!new RegExp(`^${key}:\\s*\\n\\s+-`, 'm').test(front))
+      problems.push(`${key}: không phải danh sách khối`);
+  }
+  for (const tag of frontmatterList(slug, locale, 'tags', dir)) {
+    if (!TAG_RE.test(tag))
+      problems.push(`tag không phải kebab-case chữ thường: ${JSON.stringify(tag)}`);
+  }
+  for (const v of frontmatterList(slug, locale, 'vulnClasses', dir)) {
+    if (v !== v.trim().toLowerCase())
+      problems.push(`vulnClass không phải chữ thường: ${JSON.stringify(v)}`);
+  }
+  return problems;
 }
 
 /** Nguồn chung với bản quét của `pnpm notion:pull` (`packages/shared/src/redaction.ts`). */
