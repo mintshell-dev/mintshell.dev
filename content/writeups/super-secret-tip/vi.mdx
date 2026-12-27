@@ -185,7 +185,7 @@ url = "file:///root/flag2.txt"
 
 </Callout>
 
-`flag2.txt` trả về dạng XOR; một lần root đọc thứ hai `/root/secret.txt` cung cấp nguyên liệu key. XOR flag với một key suy ra từ `secret.txt` và `root` (brute-force hai chữ số cuối, lọc theo `THM{...}` có chứa `cronjobs`) để khôi phục:
+`flag2.txt` trả về dạng XOR; một lần root đọc thứ hai `/root/secret.txt` cung cấp nguyên liệu key. XOR flag với một key suy ra từ `secret.txt` và `root` (brute-force hai chữ số cuối, lọc theo kết quả có định dạng `THM{<redacted>}` hợp lệ) để khôi phục:
 
 ```text
 cat /home/F30s/flag2.txt   # bytes XOR-encoded

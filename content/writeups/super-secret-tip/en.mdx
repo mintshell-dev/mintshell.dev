@@ -185,7 +185,7 @@ url = "file:///root/flag2.txt"
 
 </Callout>
 
-`flag2.txt` comes back XOR-"encrypted"; a second root read of `/root/secret.txt` provides key material. XOR the flag against a key derived from `secret.txt` and `root` (brute-forcing the final two digits, filtering for a `THM{...}` that contains `cronjobs`) recovers it:
+`flag2.txt` comes back XOR-"encrypted"; a second root read of `/root/secret.txt` provides key material. XOR the flag against a key derived from `secret.txt` and `root` (brute-forcing the final two digits, filtering for output that matches the `THM{<redacted>}` format) recovers it:
 
 ```text
 cat /home/F30s/flag2.txt   # XOR-encoded bytes
