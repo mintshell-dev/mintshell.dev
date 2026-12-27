@@ -2,9 +2,7 @@
 
 Quỹ thời gian: 5–10 giờ/tuần, mỗi mốc khoảng 1 tuần. Định nghĩa hoàn thành: [workflow.md](workflow.md).
 
-**Tiếp theo: duyệt M7a (bộ lọc danh sách write-up), thử tay trên trình duyệt; sửa lỗi `pnpm typecheck` có sẵn từ `3aa219a`
-(`@emnapi` beta). Còn mở: điền Version (`EN`/`VI`) trong Notion, đổi Status Cupid's Matchmaker sang Published; review
-M4b I2, I3.**
+**Tiếp theo: duyệt M7a (bộ lọc danh sách write-up), thử tay trên trình duyệt. Còn mở: review M4b I2, I3.**
 
 | Mốc   | Mục tiêu                                                  | Trạng thái | ADR                                                                          |
 | ----- | --------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
@@ -267,8 +265,8 @@ Mỗi write-up là hai dòng Notion dùng chung `Slug`, phân biệt bằng cộ
       `<Callout>…</Callout>` tách bạch, không lồng nhau (yêu cầu ban đầu nói khối critical thiếu thẻ đóng, nhưng
       file thực tế đã có thẻ đóng nên không thêm). Đã kiểm trên `main` sau merge: `build` qua, `test:dist` 786 test
       qua, trang vi và en render đúng 4 callout `tldr`, `insight`, `critical`, `fix` theo thứ tự
-- [ ] Tác giả điền Version (`EN`/`VI`) cho mọi dòng Ready còn lại trong Notion; đổi Status các bài đã xuất bản sang
-      Published
+- [x] Tác giả điền Version (`EN`/`VI`) cho mọi dòng Ready còn lại trong Notion; đổi Status các bài đã xuất bản sang
+      Published: xong; từ các đợt sau, mỗi đợt đổi Status sang Published sau khi xuất bản
 - Chưa làm (ngoài phạm vi): kiểm cấu trúc callout chỉ có ở `valenfind` + `sample-writeup`; `scripts/promote/transform.ts`
   chưa được review lại trong lượt này
 - Còn mở từ review (Info, không sửa ở nhánh này):
@@ -305,9 +303,10 @@ URL ([ADR 0019](adr/0019-writeup-taxonomy-filters.md)). 0 dependency mới.
       nền tảng) đều đỏ đúng test
 - [x] Kích thước (98 bài): `writeups.html` 91 304 → 113 805 B thô, 6 656 → 8 579 B gzip; `en/writeups.html` 91 060 →
       113 474 B thô, 6 480 → 8 300 B gzip. Để quyết định phân trang ở mốc thumbnail
-- [x] DoD: `lint`, `test` (840), `build` (212 trang), `test:dist` (3724, chạy lại sau review), `format:check` qua. **`pnpm typecheck`
-      đỏ vì lỗi có sẵn trên `main`**, không do mốc này (xem dưới); `astro check` chạy bằng bản `@astrojs/check` dùng
-      `@emnapi` 1.11.3 trong store: 108 file, 0 lỗi
+- [x] DoD (chạy lại 27/12 sau khi merge `origin/main`): `pnpm audit --audit-level high` (0 high/critical), `lint`,
+      `typecheck` (109 file, 0 lỗi), `test` (844), `build` (212 trang), `test:dist` (3724), `format:check`,
+      `wrangler deploy --dry-run` (714 file) đều qua. `pnpm typecheck` đỏ do lockfile trộn @emnapi; đã xử lý ở
+      `chore/fix-emnapi` ([ADR 0018](adr/0018-override-vite-domutils-pnpm.md), cập nhật 27/12), chạy lại xanh
 - [x] Review bảo mật (security-reviewer): không có Critical/High/Medium. URL query → DOM an toàn (chỉ so khớp allowlist,
       DOM chỉ đổi `hidden`/`checked`/`textContent`/`open`/`data-zero`), không prototype pollution (Map, trục cố định),
       data-* chỉ chứa id cố định/enum, không draft/fixture lọt, CSP không đổi. Đã sửa: **L1** `writeUrl` dựng bằng
@@ -322,9 +321,10 @@ URL ([ADR 0019](adr/0019-writeup-taxonomy-filters.md)). 0 dependency mới.
       sẵn trong nội dung, không phải danh tính
 - [ ] Việc của tác giả: thử tay trên trình duyệt (container không có trình duyệt): chọn lọc, URL đổi, tải lại giữ trạng
       thái, Tab/Space, số `aria-live`, trạng thái rỗng, xóa bộ lọc, tắt JS, khung hẹp, Console không vi phạm CSP
-- [ ] **Lỗi có sẵn (từ `3aa219a`)**: lockfile cho `@astrojs/check` dùng `@emnapi/runtime@2.0.0-beta.2`, trộn với
-      `@emnapi/core@1.11.3` qua `@napi-rs/wasm-runtime`; `import('@astrojs/check')` lỗi `this.bridge.setLastError is not a
-function`, nên `astro check` tưởng chưa cài gói và dừng. Cần quyết về override/phiên bản (chưa sửa: đổi dependency)
+- [x] **Lỗi có sẵn (từ `3aa219a`)**: lockfile cho `@astrojs/check` dùng `@emnapi/runtime@2.0.0-beta.2`, trộn với
+      `@emnapi/core@1.11.3` qua `@napi-rs/wasm-runtime`; `import('@astrojs/check')` lỗi
+      `this.bridge.setLastError is not a function`, nên `astro check` tưởng chưa cài gói và dừng. Đã xử lý ở
+      `chore/fix-emnapi` ([ADR 0018](adr/0018-override-vite-domutils-pnpm.md), cập nhật 27/12)
 - Chưa làm (đã chốt): phân trang, thumbnail, cheatsheet, filter của Pagefind, trường `category` trong schema/Notion, tự chuẩn
   hóa tag trong `notion:pull`, trang theo tag
 
