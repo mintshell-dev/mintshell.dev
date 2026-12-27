@@ -59,3 +59,9 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   # Vá GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr (domutils, qua astro>svgo>css-select; css-select 6.0.0 khai ^3.2.2 nên đây là đổi major 3 → 4). Gỡ khi css-select/svgo tự dùng >=4.1.0 (ADR 0018).
   domutils@>=1.3.0 <=4.0.2: ^4.1.0
+  # @emnapi 2.0.0-beta.2 chỉ do @rolldown/binding-wasm32-wasi@1.2.19 (optional, qua vite 8.3.8) kéo vào, nhưng
+  # @astrojs/astro2tsx (qua @astrojs/check, chạy wasm trên mọi nền tảng) ghim core 1.11.3 và nhận runtime qua peer
+  # → pnpm giải ra beta, lệch cặp, astro check crash. Ép bản beta về 1.11.3 để mọi consumer dùng cùng một cặp ổn
+  # định. Gỡ khi emnapi 2.x ổn định và astro2tsx/rolldown dùng cùng major (ADR 0018, mục Cập nhật).
+  '@emnapi/core@2.0.0-beta.2': 1.11.3
+  '@emnapi/runtime@2.0.0-beta.2': 1.11.3
