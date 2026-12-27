@@ -7,7 +7,7 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "search:index": "node scripts/search-index.ts",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check",
+    "typecheck": "node scripts/require-astro-check.ts && ASTRO_TELEMETRY_DISABLED=1 astro check",
     "test:dist": "vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {

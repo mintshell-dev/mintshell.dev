@@ -27,6 +27,7 @@ M4b I2, I3.**
 | Vá    | Override undici, zod, vite cho `pnpm audit` (04/11)       | Xong       | [0016](adr/0016-override-undici-zod-vite.md)                                 |
 | Vá    | Override cross-spawn, ws cho `pnpm audit` (03/12)         | Xong       | [0017](adr/0017-override-cross-spawn-ws.md)                                  |
 | Vá    | Override vite, domutils, pnpm cho `pnpm audit` (27/12)    | Xong       | [0018](adr/0018-override-vite-domutils-pnpm.md)                              |
+| Vá    | Override @emnapi beta, `astro check` chạy lại (27/12)     | Xong       | [0018](adr/0018-override-vite-domutils-pnpm.md) (cập nhật)                   |
 | M4b   | Notion song ngữ: hai dòng một Slug, cột Version (09/10)   | Xong       | [0013](adr/0013-notion-manual-pull.md) (bổ sung)                             |
 | M7a   | Bộ lọc danh sách write-up: nhóm lỗ hổng, mảng, độ khó     | Chờ duyệt  | [0019](adr/0019-writeup-taxonomy-filters.md)                                 |
 | M6    | Email Brevo, chính sách quyền riêng tư, analytics, ra mắt | Chưa làm   | —                                                                            |
@@ -366,6 +367,14 @@ Chép nguyên văn từ chi tiết mốc.
       `pnpm-workspace.yaml`; chờ bản 4.3.0 đủ 1 ngày tuổi, không dùng `minimumReleaseAgeExclude`
       ([ADR 0011](adr/0011-override-http-cache-semantics.md))
 - [ ] Gỡ override khi nâng Astro lên bản tự dùng http-cache-semantics >=4.3.0, chạy lại `pnpm audit`
+- [x] `pnpm typecheck` đỏ sau `3aa219a`: `@astrojs/astro2tsx` (qua `@astrojs/check`, chạy wasm trên linux-x64) ghép
+      `@emnapi/core` 1.11.3 với runtime 2.0.0-beta.2 (beta do `@rolldown/binding-wasm32-wasi` kéo vào), nạp module thì crash.
+      Override `@emnapi/{core,runtime}@2.0.0-beta.2: 1.11.3`; `dist` giống hệt trước override. CI trước đó **xanh giả**:
+      `CI=true astro check` thoát 0 khi không nạp được `@astrojs/check`. Thêm `apps/web/scripts/require-astro-check.ts`
+      chạy trước `astro check` (đột biến với lockfile cũ: thoát 1) và test lockfile `scripts/lockfile.test.ts` (cặp
+      core/runtime khớp, không prerelease) ([ADR 0018](adr/0018-override-vite-domutils-pnpm.md), mục Cập nhật)
+- [ ] Gỡ override @emnapi khi emnapi 2.x ổn định và astro2tsx/rolldown dùng chung major, hoặc astro2tsx tự khai
+      `@emnapi/runtime`
 
 ## M5 — CI/CD, security headers, security.txt
 
