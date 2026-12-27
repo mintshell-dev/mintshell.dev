@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { classifyWriteup } from '@mintshell/shared';
+
 export const DIST = new URL('../dist/', import.meta.url);
 
 export const SITE = 'https://mintshell.dev';
@@ -254,6 +256,47 @@ export function frontmatterFormatProblems(
       problems.push(`vulnClass không phải chữ thường: ${JSON.stringify(v)}`);
   }
   return problems;
+}
+
+export interface TaxonomyProblems {
+  /** `slug/locale: giá trị` cho vulnClass chưa có trong `VULN_CLASS_GROUP`. */
+  vulnClasses: string[];
+  /** `slug/locale: giá trị` cho tag chưa có trong `TAG_DOMAIN`. */
+  tags: string[];
+  /** `slug/locale: giá trị` cho vulnClass `privesc` ở bài không thuộc mảng linux lẫn windows. */
+  privescWithoutOs: string[];
+  /** `slug/locale` không có nhóm lỗ hổng nào. */
+  noGroup: string[];
+  /** `slug/locale` không có mảng mục tiêu nào. */
+  noDomain: string[];
+}
+
+/**
+ * Bài nào chưa phân loại được bằng bảng trong `packages/shared/src/taxonomy.ts` (ADR 0019). Duyệt mọi bản
+ * vi/en kể cả draft, bỏ `fixture: true` (dữ liệu mẫu của khung, không lên danh sách).
+ */
+export function taxonomyProblems(dir: URL = CONTENT): TaxonomyProblems {
+  const out: TaxonomyProblems = {
+    vulnClasses: [],
+    tags: [],
+    privescWithoutOs: [],
+    noGroup: [],
+    noDomain: [],
+  };
+  for (const { slug, locale } of writeupSources(dir)) {
+    if (frontmatterValue(slug, locale, 'fixture', dir) === 'true') continue;
+    const id = `${slug}/${locale}`;
+    const c = classifyWriteup({
+      tags: frontmatterList(slug, locale, 'tags', dir),
+      vulnClasses: frontmatterList(slug, locale, 'vulnClasses', dir),
+    });
+    out.vulnClasses.push(...c.unmappedVulnClasses.map((v) => `${id}: ${v}`));
+    out.tags.push(...c.unmappedTags.map((v) => `${id}: ${v}`));
+    out.privescWithoutOs.push(...c.privescWithoutOs.map((v) => `${id}: ${v}`));
+    if (!c.groups.length) out.noGroup.push(id);
+    if (!c.domains.length) out.noDomain.push(id);
+  }
+  return out;
 }
 
 /** Nguồn chung với bản quét của `pnpm notion:pull` (`packages/shared/src/redaction.ts`). */
