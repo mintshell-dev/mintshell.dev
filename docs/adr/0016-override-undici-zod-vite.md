@@ -37,3 +37,7 @@ Chọn phương án 2, đặt trong `pnpm-workspace.yaml`:
 - `pnpm audit --audit-level high` sạch (còn 2 low, 3 moderate, ngoài phạm vi); lint, typecheck, test, build,
   test:dist, format:check đều qua.
 - Gỡ từng override khi astro/vitest/wrangler tự dùng bản đã vá, rồi chạy lại audit.
+
+## Cập nhật (ADR 0018, 2026-12-27)
+
+Override vite đã được nới thành `vite@>=8.3.0 <8.3.7: ~8.3.7` (thêm GHSA-p4f5-76q4-ffq7). Undici và zod giữ nguyên.
